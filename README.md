@@ -20,6 +20,24 @@ npm test
 
 The browser tests build the production app and use a local preview on port 4273. They exercise all twelve activities, age filters, both languages, retries, parent controls, saved pictures and offline reloads. For a manual production preview run `npm run preview`.
 
+## Production deployment
+
+From the production checkout, update and build with the committed dependency lockfile:
+
+```bash
+git pull --ff-only && npm ci --include=dev && npm run build
+```
+
+`npm ci` installs the locked dependency versions without rewriting `package-lock.json`. The build includes development dependencies such as TypeScript and Vite. TypeScript build caches are ignored by Git.
+
+When upgrading an older checkout that has local changes to `package-lock.json` and `tsconfig.tsbuildinfo`, save those two files in a stash before running the deployment command:
+
+```bash
+git stash push -m "Old production build files" -- package-lock.json tsconfig.tsbuildinfo
+```
+
+Keep the stash as a backup. Restoring it after updating would reintroduce the old generated changes.
+
 ## Activities
 
 The age ranges are suggestions. Four-year-olds may enjoy either of the first two groups. The home screen opens with all groups visible and remembers the last filter used. Choosing a different group is always available.
