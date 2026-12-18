@@ -1,33 +1,54 @@
 # Kinderwelt
 
-A small, browser based collection of creative learning activities for children ages 4–6. The first version has no backend, accounts, tracking, ads, or external assets. Its production build caches app files for offline use after the first online load.
+A bilingual German and English library of twelve creative and learning activities. One parent-controlled session covers the whole library. The production build caches the app, fonts and activities for offline use after the initial load. There are no accounts, ads, tracking scripts or backend.
 
-## Run locally
+## Run and verify
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. For a production build, run `npm run build`.
+Open the URL printed by Vite. Use localhost or HTTPS for the PIN and service worker. A parent can select German or English at first setup.
+
+```bash
+npm run typecheck
+npm run build
+npx playwright install chromium
+npm test
+```
+
+The browser tests build the production app and use a local preview on port 4273. They exercise all twelve activities, age filters, both languages, retries, parent controls, saved pictures and offline reloads. For a manual production preview run `npm run preview`.
 
 ## Activities
 
-- **Malen / Draw:** freehand canvas, colors, brush sizes, undo, clear, and a local picture gallery.
-- **Ausmalen / Color:** three tap-to-color SVG pictures. Coloring is remembered on the device.
-- **Buchstaben / Letters:** A–Z, browser speech, a matching question, and a tracing pad.
-- **Zahlen / Numbers:** 1–10, counting questions, browser speech, and a tracing pad.
+The age ranges are suggestions. Four-year-olds may enjoy either of the first two groups. The home screen opens with all groups visible and remembers the last filter used. Choosing a different group is always available.
 
-All four activities live inside one React app so a play session and timer continue as the child moves between them. Each activity has its own component under `src/tools`. Shared UI and functionality live under `src/shared`. German and English text is centralized in `src/shared/i18n.ts`.
+| Age | German / English | Activity |
+| --- | --- | --- |
+| 2–4 together | Malen / Draw | Paint freehand, undo, save and revisit pictures. |
+| 2–4 together | Ausmalen / Color | Tap to color three pictures. |
+| 2–4 together | Formen finden / Shape match | Match a silhouette to one of two or three pieces. |
+| 2–4 together | Muster / Patterns | Extend repeating units of two or three shapes. |
+| 4–6 | Buchstaben / Letters | Hear, match and trace A–Z. |
+| 4–6 | Zahlen / Numbers | Count, hear and trace 1–10. |
+| 4–6 | Wörter bauen / Word builder | Copy a word or build it from a picture using letter tiles. |
+| 4–6 | Zahlenpaare / Number pairs | Use counters to complete five- and ten-frames. |
+| 7–9 | Lesedetektive / Story detectives | Find details and make inferences from short stories. |
+| 7–9 | Zahlensprünge / Number hops | Add and subtract in steps of one and ten up to 20 or 100. |
+| 7–9 | Rechengarten / Math garden | Multiply and divide with rows of flowers. |
+| 7–9 | Uhrzeit / Tell time | Read and set an analog clock to five-minute precision. |
+
+[Activity research and roadmap](./RESEARCH.md) explains the age choices, curriculum references, evidence, competing approaches and ideas for the next release.
 
 ## Parent controls and local data
 
-On first use, a parent creates a four digit PIN and chooses a 5, 10, 20, or 30 minute session. The same countdown applies to every activity. The deadline is stored locally, so reloading the page does not reset it. When it expires, activities are replaced by a break screen. The PIN is stored as a salted SHA-256 hash in local browser storage. It is a child facing gate, not a device security feature.
+On first use a parent creates a four-digit PIN and chooses a 5, 10, 20 or 30 minute session. The same countdown applies to every activity. Reloading the page preserves the deadline. When it expires, activities give way to a break screen. The PIN is stored as a salted SHA-256 hash in browser storage. It protects the app settings from casual changes. Use the device’s parental controls to restrict access to the rest of the device.
 
-Preferences, the timer deadline, and coloring progress use `localStorage`. Saved drawings use `IndexedDB`. Data stays in this browser profile; clearing site data removes it. Letter and number audio uses the browser's speech synthesis, so voice availability and pronunciation depend on the device. The activities remain usable with sound off.
+Preferences, the age filter, PIN hash, deadline and coloring progress use `localStorage`. Saved drawings use IndexedDB. Clearing site data removes them. New practice rounds stay in memory and reset on leaving the tool or starting another mode. There is no child profile, date of birth or score history.
 
-The parent area has an optional browser full screen button where the browser supports it. Full screen display does not prevent leaving the browser. A parent can use the device's Guided Access or screen pinning features for that purpose.
+The Listen controls use the browser's speech synthesis. Voice availability, network requirements and pronunciation depend on the device. Activities work with sound off. A parent can also enable full screen where supported.
 
 ## Adding an activity
 
-Create a new component in `src/tools`, add its display text to both languages in `src/shared/i18n.ts`, and register its card and component in `src/App.tsx`. Keep child facing controls large and use shared parent session settings rather than a per-tool timer.
+Create a component under `src/tools`, register it in the appropriate group in `src/Home.tsx`, add its art to `src/shared/Art.tsx` and both languages to `src/shared/i18n.ts`. The story bank and word tiles are language-specific content. For question rounds, `src/shared/Practice.tsx` manages progress, hints, retries, completion and replay. Generate the questions and choices once per round so timer ticks cannot change them. Add browser coverage under `tests/`.

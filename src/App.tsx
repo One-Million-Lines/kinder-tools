@@ -1,23 +1,13 @@
-import { useEffect, useState } from 'react'
-import Drawing from './tools/Drawing'
-import Coloring from './tools/Coloring'
-import Letters from './tools/Letters'
-import Numbers from './tools/Numbers'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Home, readAge, type Tool, type Age } from './Home'
+import { Sun, BookFox } from './shared/Art'
 import { translate, type Language, type MessageKey } from './shared/i18n'
 
-type ToolId = 'draw' | 'color' | 'letters' | 'numbers'
 type Modal = 'setup' | 'pin' | 'settings' | null
 type Settings = { language: Language; sound: boolean; duration: number }
 
 const SETTINGS_KEY = 'kinderwelt-settings-v1'
 const DEADLINE_KEY = 'kinderwelt-deadline-v1'
-const tools: { id: ToolId; emoji: string; tint: string; label: MessageKey; description: MessageKey }[] = [
-  { id: 'draw', emoji: '🖍️', tint: 'peach', label: 'draw', description: 'drawDescription' },
-  { id: 'color', emoji: '🎨', tint: 'lavender', label: 'color', description: 'colorDescription' },
-  { id: 'letters', emoji: '🔤', tint: 'butter', label: 'letters', description: 'lettersDescription' },
-  { id: 'numbers', emoji: '🔢', tint: 'mint', label: 'numbers', description: 'numbersDescription' },
-]
-
 function readSettings(): Settings {
   try {
     const value = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')
@@ -37,7 +27,9 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(readSettings)
   const [deadline, setDeadline] = useState<number>(() => Number(localStorage.getItem(DEADLINE_KEY)) || 0)
   const [now, setNow] = useState(Date.now())
-  const [tool, setTool] = useState<ToolId | null>(null)
+  const [tool, setTool] = useState<Tool | null>(null)
+  const [age, setAge] = useState<Age>(readAge)
+  const lastCard = useRef<string | null>(null)
   const [modal, setModal] = useState<Modal>(() => hasParentPin() ? null : 'setup')
   const [pin, setPin] = useState('')
   const [repeatPin, setRepeatPin] = useState('')
@@ -58,7 +50,19 @@ export default function App() {
   useEffect(() => { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); document.documentElement.lang = settings.language }, [settings])
   useEffect(() => { localStorage.setItem(DEADLINE_KEY, String(deadline)) }, [deadline])
   useEffect(() => { if (!active) setTool(null) }, [active])
-  useEffect(() => { window.scrollTo(0, 0) }, [tool])
+  useLayoutEffect(() => {
+    if (tool) {
+      lastCard.current = tool.id
+      window.scrollTo(0, 0)
+      document.querySelector<HTMLElement>('.tool-header h1')?.focus({ preventScroll: true })
+    } else if (lastCard.current) {
+      const card = document.getElementById(lastCard.current)
+      card?.focus({ preventScroll: true })
+      card?.scrollIntoView({ block: 'nearest' })
+      lastCard.current = null
+    }
+  }, [tool])
+  useEffect(() => () => window.speechSynthesis?.cancel(), [tool, settings.language, settings.sound, active])
   useEffect(() => {
     const update = () => setFullscreen(Boolean(document.fullscreenElement))
     document.addEventListener('fullscreenchange', update)
@@ -109,45 +113,54 @@ export default function App() {
   }
 
   const clockText = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`
-  const toolTitle = tool ? t(tools.find(item => item.id === tool)!.label) : ''
+  const Activity = tool?.render
+  const languagePicker = <div className="setting-row">
+    <span>{t('language')}</span>
+    <div className="segmented">
+      {(['de', 'en'] as const).map(language =>
+        <button key={language} lang={language} aria-pressed={settings.language === language}
+          className={settings.language === language ? 'selected' : ''}
+          onClick={() => { setSettings({ ...settings, language }); setError('') }}>
+          {language === 'de' ? 'Deutsch' : 'English'}
+        </button>
+      )}
+    </div>
+  </div>
   return (
     <div className="app-shell">
-      <div className="background-shape shape-one" /><div className="background-shape shape-two" />
+      <div inert={!!modal}>
       <header className="topbar">
-        <button className="brand" onClick={() => setTool(null)} aria-label={t('home')}><span className="brand-mark">✦</span><span>{t('brand')}</span></button>
+        <button className="brand" onClick={() => setTool(null)} aria-label={t('home')}><Sun /><span>{t('brand')}</span></button>
         <div className="topbar-actions">
           {active && <div className={`timer-pill ${remaining <= 120 ? 'timer-soon' : ''}`} aria-label={`${t('timeLeft')}: ${clockText}`}><span>⏳</span><span className="timer-label">{t('timeLeft')}</span><strong>{clockText}</strong></div>}
           <button className="parent-button" onClick={openParent} aria-label={t('parent')} title={t('parent')}>⚙ <span>{t('parent')}</span></button>
         </div>
       </header>
 
-      {!active ? (
+      {!active && modal !== 'setup' ? (
         <main className="break-screen">
           <div className="break-art" aria-hidden="true"><span className="moon">🌙</span><span className="break-star star-a">✦</span><span className="break-star star-b">✦</span><span className="break-star star-c">✦</span></div>
           <h1>{t('timeUp')}</h1><p>{t('timeUpDetail')}</p>
           <button className="primary-button" onClick={openParent}>🔒 {t('moreTime')}</button>
         </main>
-      ) : tool ? (
+      ) : tool && Activity ? (
         <main className="tool-layout">
-          <div className="tool-header"><button className="back-button" onClick={() => setTool(null)}>← <span>{t('home')}</span></button><h1>{toolTitle}</h1><span className="tool-header-spacer" /></div>
-          {tool === 'draw' && <Drawing language={settings.language} t={t} sound={settings.sound} />}
-          {tool === 'color' && <Coloring language={settings.language} t={t} sound={settings.sound} />}
-          {tool === 'letters' && <Letters language={settings.language} t={t} sound={settings.sound} />}
-          {tool === 'numbers' && <Numbers language={settings.language} t={t} sound={settings.sound} />}
+          <div className="tool-header"><button aria-label={t('home')} className="back-button" onClick={() => setTool(null)}>← <span>{t('home')}</span></button><h1 tabIndex={-1}>{t(tool.id)}</h1><span className="tool-header-spacer" /></div>
+          <Activity language={settings.language} t={t} sound={settings.sound} />
         </main>
       ) : (
-        <main className="home-screen">
-          <div className="hero"><div><div className="eyebrow"><span>✦</span> {t('tagline')} <span>✦</span></div><h1>{t('hello')}</h1><p>{t('subtitle')}</p></div><div className="hero-art" aria-hidden="true"><span className="hero-sun">☀️</span><span className="hero-pencil">✏️</span><span className="hero-spark">✦</span></div></div>
-          <div className="tool-grid">{tools.map(item => <button key={item.id} className={`tool-card ${item.tint}`} onClick={() => setTool(item.id)}><span className="tool-emoji" aria-hidden="true">{item.emoji}</span><span className="tool-card-copy"><strong>{t(item.label)}</strong><small>{t(item.description)}</small></span><span className="card-arrow" aria-hidden="true">↗</span></button>)}</div>
-          <div className="home-footer" aria-hidden="true"><span>★</span><span>●</span><span>✿</span><span>●</span><span>★</span></div>
-        </main>
+        <Home t={t} age={age} chooseAge={value => {
+          setAge(value)
+          localStorage.setItem('kinderwelt-group', value)
+        }} open={setTool} />
       )}
+      </div>
 
       {modal && <div className="modal-backdrop" role="presentation"><div className="parent-modal" role="dialog" aria-modal="true" aria-label={t(modal === 'setup' ? 'setupTitle' : modal === 'pin' ? 'enterPin' : 'settings')}>
-        <div className="modal-top"><span className="modal-icon">👨‍👩‍👧</span>{active && modal !== 'setup' && <button className="icon-close" onClick={() => setModal(null)} aria-label={t('close')}>×</button>}</div>
+        <div className="modal-top"><BookFox compact />{active && modal !== 'setup' && <button className="icon-close" onClick={() => setModal(null)} aria-label={t('close')}>×</button>}</div>
         {modal === 'setup' || modal === 'pin' ? <>
           <h2>{t(modal === 'setup' ? 'setupTitle' : 'enterPin')}</h2>
-          {modal === 'setup' && <p>{t('setupText')}</p>}
+          {modal === 'setup' && <><p>{t('setupText')}</p>{languagePicker}</>}
           <label className="form-label">{t('pin')}<input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={4} autoComplete="off" value={pin} onChange={event => { setPin(event.target.value.replace(/\D/g, '').slice(0, 4)); setError('') }} onKeyDown={event => { if (event.key === 'Enter') void submitPin() }} /></label>
           {modal === 'setup' && <label className="form-label">{t('repeatPin')}<input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={4} autoComplete="off" value={repeatPin} onChange={event => { setRepeatPin(event.target.value.replace(/\D/g, '').slice(0, 4)); setError('') }} onKeyDown={event => { if (event.key === 'Enter') void submitPin() }} /></label>}
           {modal === 'setup' && <DurationPicker duration={settings.duration} onChange={duration => setSettings({ ...settings, duration })} t={t} />}
@@ -159,7 +172,7 @@ export default function App() {
         </> : <>
           <h2>{t('settings')}</h2>
           <DurationPicker duration={settings.duration} onChange={duration => setSettings({ ...settings, duration })} t={t} />
-          <div className="setting-row"><span>{t('language')}</span><div className="segmented"><button className={settings.language === 'de' ? 'selected' : ''} onClick={() => setSettings({ ...settings, language: 'de' })}>Deutsch</button><button className={settings.language === 'en' ? 'selected' : ''} onClick={() => setSettings({ ...settings, language: 'en' })}>English</button></div></div>
+          {languagePicker}
           <div className="setting-row"><span>{t('sound')}</span><div className="segmented"><button className={settings.sound ? 'selected' : ''} onClick={() => setSettings({ ...settings, sound: true })}>{t('soundOn')}</button><button className={!settings.sound ? 'selected' : ''} onClick={() => setSettings({ ...settings, sound: false })}>{t('soundOff')}</button></div></div>
           <button className="secondary-button fullscreen-button" onClick={() => void toggleFullscreen()}>⛶ {t(fullscreen ? 'exitFullscreen' : 'fullscreen')}</button>
           {fullscreenError && <p className="form-error" role="alert">{t('fullscreenUnavailable')}</p>}

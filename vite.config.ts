@@ -18,9 +18,9 @@ function offlineAssets() {
       const assets = files(dist).filter(file => file !== 'sw.js')
       const version = createHash('sha256').update(assets.join('|')).digest('hex').slice(0, 12)
       const source = `const CACHE = 'kinderwelt-${version}';
-const ASSETS = ${JSON.stringify(assets)};
+const ASSETS = ${JSON.stringify(assets)}.map(path => new URL(path, self.registration.scope).href);
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new URL(path, self.registration.scope).toString()))).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('kinderwelt-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
@@ -30,7 +30,9 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
   event.respondWith(caches.open(CACHE).then(async cache => {
-    const cached = await cache.match(event.request);
+    // Vary: Origin can differ between precache and module/font requests.
+    // Match only the build's known static assets by their original precache URL.
+    const cached = await cache.match(ASSETS.includes(url.href) ? url.href : event.request);
     if (cached) return cached;
     try {
       const response = await fetch(event.request);

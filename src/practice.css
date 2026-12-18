@@ -1,0 +1,189 @@
+.practice {
+  max-width: 920px;
+  margin: 0 auto 16px;
+  background: white;
+  border: 2px solid #f0e7de;
+  border-radius: 30px;
+  box-shadow: 0 8px 0 #655d6f0b;
+  padding: 18px 28px;
+}
+.round-header, .round-footer, .progress, .shape-name, .jump-buttons, .check-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.round-header, .round-footer { justify-content: space-between; }
+.round-header { min-height: 40px; }
+.round-footer { margin-top: 20px; padding: 15px 0 6px; border-top: 2px dashed #efe7df; font-weight: 900; }
+.round-footer .solved { color: #287450; }
+.round-footer .wrong { color: #a34c27; }
+.progress { gap: 6px; color: #594594; font-weight: 900; }
+.progress span { margin-right: 4px; }
+.progress i { border-radius: 50%; width: 13px; height: 13px; background: #eae4fa; }
+.progress .filled { background: #856cda; }
+.exercise, .celebrate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 350px;
+  gap: 16px;
+  margin-block: 16px;
+  font-weight: 800;
+}
+.exercise h2, .celebrate h2 { font-size: clamp(1.35rem, 3vw, 2rem); margin: 0; line-height: 1.2; }
+.celebrate .mini-fox { width: 192px; }
+.exercise .listen-button { margin: 0; }
+.exercise .help { font-size: 1.05rem; margin: 0; max-width: 560px; color: #665779; text-wrap: balance; }
+.practice button:disabled { opacity: 1; cursor: default; }
+.choices, .word-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 100%;
+}
+.choices button, .word-slots span {
+  min-height: 76px;
+  min-width: 82px;
+  color: #4c3a73;
+  font-size: 2rem;
+  font-weight: 900;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  padding: 8px 14px;
+  border: 3px solid #dcd2f6;
+  box-shadow: 0 5px 0 #dcd2f6;
+  background: #faf8ff;
+}
+@media (hover:hover) {
+  .choices button:enabled:hover, .practice .secondary-button:enabled:hover { background: #f1ecff; border-color: #9781de; }
+}
+.choices button:active:enabled { transform: translateY(4px); }
+.choices .miss { border-color: #e49368; background: #fff2e8; box-shadow: 0 4px 0 #f1c19f; }
+.choices .right { border-color: #55aa7d; background: #dcf8e8; box-shadow: 0 4px 0 #94d7b6; color: #246749; }
+.choices .suggested { border-color: #9172de; background: #ece3ff; }
+.choices svg { width: clamp(46px, 12vw, 92px); }
+.shape-target { display: grid; place-items: center; width: 136px; }
+.shape-target svg { width: 100%; }
+.shadow svg > * { fill: #504765; }
+.shape-name strong { font-size: 1.35rem; }
+.strand { width: 100%; display: flex; align-items: center; justify-content: center; margin-block: 18px; }
+.strand span {
+  font-size: clamp(1.4rem, 5vw, 2.5rem);
+  max-width: 92px;
+  min-width: 0;
+  flex: 1;
+  color: #7253ca;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+.strand svg { width: 92%; }
+.strand .missing { border: 3px dashed #9a87d5; border-radius: 25%; }
+.strand .repeat { background: #fff3c8; box-shadow: 0 3px #eda635; }
+
+.word-clue { display: flex; align-items: center; gap: 22px; margin: 10px auto; }
+.word-clue > span { font-size: 6rem; line-height: 1.3; }
+.word-clue strong { display: block; font-size: 2.4rem; margin-bottom: 6px; }
+.word-slots span { background: #edf8f2; border: 0; box-shadow: none; color: #286745; }
+.word-slots span:empty { background: #faf8f5; border: 2px dashed #e0d8cd; }
+.word-slots .current { color: #a06027; background: #fff0ca; border: 2px dashed #efb667; }
+.choices.tiles button:disabled { opacity: .32; }
+.equation { font-size: clamp(2rem, 6vw, 3rem); font-weight: 900; }
+.equation b { color: #7051c7; }
+.ten-frame {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: min(100%, 390px);
+  gap: 4px;
+  background: #efe9fb;
+  border: 4px solid #efe9fb;
+  border-radius: 16px;
+}
+.ten-frame > * { aspect-ratio: 1; border: 0; background: #fff; display: grid; place-items: center; padding: 0; border-radius: 10px; }
+.ten-frame > *::before { content: ""; width: 74%; aspect-ratio: 1; background: #8871d2; border-radius: 100%; }
+.ten-frame button::before { background: #eb9152; }
+.ten-frame [aria-pressed=false]::before { background: #fff; outline: 2px dashed #d4cbe2; }
+.ten-frame [aria-pressed=true]::before { border-radius: 24%; }
+.number-track { display: flex; width: 96%; max-width: 660px; margin-top: 64px; }
+.number-track > span {
+  flex: 1; position: relative; border-top: 4px solid #a895dc;
+  font-size: clamp(.8rem, 2.5vw, 1.5rem); padding-top: 16px;
+}
+.number-track > span::before {
+  content: ""; position: absolute; height: 20px; width: 4px; top: -12px;
+  left: 50%; transform: translateX(-50%); background: #a895dc;
+}
+.number-track .here { color: #2c7755; background: #ddf6ea; border-radius: 0 0 10px 10px; }
+.here span { font-size: clamp(1.6rem, 5.5vw, 3rem); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); }
+.jump-buttons { margin-bottom: 6px; }
+.jump-buttons button { font-size: 1.3rem; color: #563da1; min-width: 78px; background: #f3efff; border-color: #d9cef8; }
+.jump-buttons button:disabled { opacity: .5; }
+.dial { width: min(100%, 290px); }
+.flower-bed { max-width: 100%; display: grid; gap: 3px; }
+.flower-bed button {
+  border: 0; border-radius: 14px; background: #eef7e8;
+  color: #215a45; position: relative; display: flex; align-items: center;
+  padding: 2px 36px 2px 8px; font-size: clamp(1rem, 5vw, 1.8rem); min-height: 44px;
+}
+.flower-bed .bloom { background: #c3e9cf; }
+.flower-bed b { font-size: 1rem; position: absolute; right: 10px; }
+.flower-bed span { flex: 1; }
+.story { display: grid; width: 100%; grid-template-columns: 1.14fr 1fr; gap: 24px; align-items: center; text-align: left; }
+.story article { border-radius: 20px; background: #fffaef; padding: 24px; }
+.story article p { line-height: 1.6; font-size: 1.25rem; font-weight: 650; margin: 12px 0; }
+.story .clue { background: #ffe28e; }
+.story h3 { font-size: 1.4rem; margin: 0 0 14px; }
+.story .choices { display: grid; justify-content: stretch; }
+.story .choices button { font-size: 1.1rem; min-height: 58px; text-align: left; justify-items: start; font-weight: 800; }
+.story .help { margin-top: 18px; }
+
+@media (max-width: 700px) {
+  .practice { padding: 14px; border-radius: 22px; }
+  .exercise { min-height: 0; }
+  .practice .segmented button { font-size: .9rem; padding: 6px 8px; min-height: 43px; }
+  .round-header { justify-content: center; gap: 8px; }
+  .round-footer { gap: 8px; }
+  .progress i { width: 10px; height: 10px; }
+  .round-footer .primary-button { padding: 9px 14px; min-height: 48px; }
+  .choices, .word-slots { gap: 8px; }
+  .choices button, .word-slots span { font-size: 1.4rem; min-width: 58px; min-height: 58px; padding: 6px 8px; border-radius: 14px; }
+  .choices svg { width: clamp(52px, 16vw, 84px); }
+  .shape-target { width: 120px; }
+  .jump-buttons { gap: 6px; }
+  .jump-buttons button { min-width: 50px; font-size: 1rem; padding: 7px 5px; }
+  .word-clue > span { font-size: 4.4rem; }
+  .word-clue strong { font-size: 1.7rem; }
+  .tiles button, .word-slots span { min-width: 44px; font-size: 1.2rem; padding: 2px 5px; }
+  .tiles, .word-slots { gap: 6px; }
+  .flower-bed button { font-size: clamp(.92rem, 4.6vw, 1.6rem); }
+  .story { grid-template-columns: 1fr; gap: 16px; }
+  .story article { padding: 14px; }
+  .story article p { font-size: 1.1rem; line-height: 1.5; }
+  .story h3 { font-size: 1.2rem; }
+  .story .choices button { font-size: 1rem; min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+/* Keep the end of the round in view on shorter screens. */
+@media (max-height: 865px) and (min-width: 701px) {
+  .app-shell:has(.practice) .topbar { height: 72px; }
+  .tool-header:has(+ .practice) { margin-bottom: 12px; }
+  .practice { padding-block: 12px; }
+  .exercise { margin-block: 10px; gap: 10px; min-height: 316px; }
+  .round-footer { margin-top: 14px; padding-top: 10px; }
+  .dial { width: 252px; }
+}
+@media (max-width: 370px) {
+  .practice .segmented button { font-size: .82rem; padding-inline: 6px; }
+  .word-clue { gap: 10px; }
+  .choices.tiles, .word-slots { gap: 5px; }
+  .word-slots span { min-width: 41px; }
+  .exercise .choices:not(.tiles, .story .choices) button { font-size: 1.25rem; padding-inline: 6px; }
+}
